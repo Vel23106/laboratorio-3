@@ -1,0 +1,289 @@
+/ Universidad del Valle de Guatemala
+// BE3029 - Electronica Digital 2
+// Amy Velásquez
+// Laboratorio 3
+// 22/07/2025
+
+// Librerias
+#include <Arduino.h>
+#include <stdint.h>
+
+// Definiciones
+#define leda 12
+#define ledb 27
+#define ledc 25
+#define ledd 32
+#define lede 14
+#define ledf 26
+#define ledg 33
+#define ledh 13
+#define ledi 18
+#define BTNs 15
+#define BTNr 21
+#define Snc 4
+
+#define delayBounce 250
+
+//prototipo de funciones
+void encenderleds1(bool vala, bool valb, bool valc, bool vald);
+void encenderleds2(bool vale, bool valf, bool valg, bool valh);
+void initBotons(void);
+void initBotonr(void);
+
+void IRAM_ATTR BTNs_ISR (void);
+void IRAM_ATTR BTNr_ISR (void);
+
+void initTMRO(void);
+
+// Variables globales
+volatile int32_t contador1;
+volatile int32_t contador2;
+//variables para boton 1
+volatile bool btnsPressed;
+volatile uint32_t lastISRBtns = 0;
+//variables para boton 2
+volatile bool btnrPressed;
+volatile uint32_t lastISRBtnr = 0;
+
+volatile bool alarma=0;
+//ISR para boton sumar
+void IRAM_ATTR BTNs_ISR (void){
+  uint32_t tiempoActuals = millis();
+
+  if(tiempoActuals - lastISRBtns > delayBounce){
+    btnsPressed = true;
+    contador1++;
+    if (contador1 > 15) {contador1 = 0;}
+    lastISRBtns = tiempoActuals;
+  }
+  
+}
+//ISR para boton resta
+void IRAM_ATTR BTNr_ISR (void){
+  uint32_t tiempoActualr = millis();
+
+  if(tiempoActualr - lastISRBtnr > delayBounce){
+    btnrPressed = true;
+    contador1--;
+    if (contador1 < 0){ contador1 = 15;}
+    lastISRBtnr = tiempoActualr;
+  }
+  
+}
+ // paso 1. Inicializar el timer 0
+hw_timer_t* timer0_Cfg = NULL;
+
+ // ISRs Rutinas de Interrupción
+void IRAM_ATTR timer0_ISR(void) {
+  contador2++;
+  if (contador2 > 15) {contador2 = 0;}
+}
+
+
+
+void setup() {
+  // put your setup code here, to run once:
+  Serial.begin(115200);
+  initBotons();
+  initBotonr();
+
+  contador1=0;
+  pinMode(leda, OUTPUT); 
+  pinMode(ledb, OUTPUT); 
+  pinMode(ledc, OUTPUT);
+  pinMode(ledd, OUTPUT); 
+  pinMode(lede, OUTPUT); 
+  pinMode(ledf, OUTPUT); 
+  pinMode(ledg, OUTPUT);
+  pinMode(ledh, OUTPUT); 
+  pinMode(ledi, OUTPUT); 
+  pinMode(Snc, INPUT);  
+
+//Configuración del timer 0
+  initTMRO();
+}
+
+// Loop infinito
+void loop() {
+
+//contador binario 1
+  switch (contador1) {
+ case 0: 
+  encenderleds1(LOW,LOW,LOW,LOW);
+  break;
+
+  case 1: 
+  encenderleds1(HIGH,LOW,LOW,LOW);
+  break;
+
+  case 2:
+  encenderleds1(LOW,HIGH,LOW,LOW);
+  break;
+
+  case 3:
+  encenderleds1(HIGH,HIGH,LOW,LOW);
+  break;
+
+  case 4:
+  encenderleds1(LOW,LOW,HIGH,LOW);
+  break;
+
+  case 5:
+  encenderleds1(HIGH,LOW,HIGH,LOW);
+  break;
+
+  case 6:
+  encenderleds1(LOW,HIGH,HIGH,LOW);
+  break;
+
+  case 7:
+  encenderleds1(HIGH,HIGH,HIGH,LOW);
+  break;
+
+  case 8:
+  encenderleds1(LOW,LOW,LOW,HIGH);
+  break;
+
+  case 9:
+  encenderleds1(HIGH,LOW,LOW,HIGH);
+  break;
+  
+  case 10:
+  encenderleds1(LOW,HIGH,LOW,HIGH);
+  break;
+
+  case 11:
+  encenderleds1(HIGH,HIGH,LOW,HIGH);
+  break;
+
+  case 12:
+  encenderleds1(LOW,LOW,HIGH,HIGH);
+  break;
+
+  case 13:
+  encenderleds1(HIGH,LOW,HIGH,HIGH);
+  break;
+
+  case 14:
+  encenderleds1(LOW,HIGH,HIGH,HIGH);
+  break;
+
+  case 15:
+  encenderleds1(HIGH,HIGH,HIGH,HIGH);
+  break;
+}
+
+//contador binario 2
+  switch (contador2) {
+ case 0: 
+  encenderleds2(LOW,LOW,LOW,LOW);
+  break;
+
+  case 1: 
+  encenderleds2(HIGH,LOW,LOW,LOW);
+  break;
+
+  case 2:
+  encenderleds2(LOW,HIGH,LOW,LOW);
+  break;
+
+  case 3:
+  encenderleds2(HIGH,HIGH,LOW,LOW);
+  break;
+
+  case 4:
+  encenderleds2(LOW,LOW,HIGH,LOW);
+  break;
+
+  case 5:
+  encenderleds2(HIGH,LOW,HIGH,LOW);
+  break;
+
+  case 6:
+  encenderleds2(LOW,HIGH,HIGH,LOW);
+  break;
+
+  case 7:
+  encenderleds2(HIGH,HIGH,HIGH,LOW);
+  break;
+
+  case 8:
+  encenderleds2(LOW,LOW,LOW,HIGH);
+  break;
+
+  case 9:
+  encenderleds2(HIGH,LOW,LOW,HIGH);
+  break;
+  
+  case 10:
+  encenderleds2(LOW,HIGH,LOW,HIGH);
+  break;
+
+  case 11:
+  encenderleds2(HIGH,HIGH,LOW,HIGH);
+  break;
+
+  case 12:
+  encenderleds2(LOW,LOW,HIGH,HIGH);
+  break;
+
+  case 13:
+  encenderleds2(HIGH,LOW,HIGH,HIGH);
+  break;
+
+  case 14:
+  encenderleds2(LOW,HIGH,HIGH,HIGH);
+  break;
+
+  case 15:
+  encenderleds2(HIGH,HIGH,HIGH,HIGH);
+  break;
+}
+if (contador1 == contador2) {
+  // Alternar el estado
+  alarma = !alarma;
+  // Encender o apagar el LED según el nuevo estado
+  if (alarma) {
+    digitalWrite(ledi, HIGH);
+  } else {
+    digitalWrite(ledi, LOW);
+  }
+  // Reiniciar contador del timer
+  contador2 = 0;
+}
+
+if(touchRead(Snc)<40){
+  contador2=0;
+}
+Serial.println(touchRead(Snc));
+}
+void encenderleds1(bool vala, bool valb, bool valc, bool vald) {
+  digitalWrite(leda, vala);
+  digitalWrite(ledb, valb);
+  digitalWrite(ledc, valc);
+  digitalWrite(ledd, vald);
+}
+void encenderleds2(bool vale, bool valf, bool valg, bool valh) {
+  digitalWrite(lede, vale);
+  digitalWrite(ledf, valf);
+  digitalWrite(ledg, valg);
+  digitalWrite(ledh, valh);
+
+}
+
+void initBotons(void){
+  pinMode(BTNs, INPUT_PULLUP);
+  attachInterrupt(BTNs, &BTNs_ISR, FALLING);
+  
+}
+void initBotonr(void){
+  pinMode(BTNr, INPUT_PULLUP);
+  attachInterrupt(BTNr, &BTNr_ISR, FALLING);
+}
+// Otras Funciones
+void initTMRO(void) {
+  timer0_Cfg = timerBegin(0, 80, true);
+  timerAttachInterrupt(timer0_Cfg, &timer0_ISR, true); 
+  timerAlarmWrite(timer0_Cfg, 250000, true); 
+  timerAlarmEnable(timer0_Cfg);
+}
